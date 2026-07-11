@@ -1,15 +1,5 @@
----
-title: Optivate
-emoji: ⚗️
-colorFrom: yellow
-colorTo: gray
-sdk: streamlit
-sdk_version: 1.45.1
-app_file: dashboard/app.py
-pinned: false
----
-
 # Golden Signature Engine
+
 > AI-powered pharmaceutical manufacturing batch optimization.  
 > Identifies the best historical process parameters (**Golden Signature**) and provides real-time advisory for new batches.
 
