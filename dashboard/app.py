@@ -412,6 +412,12 @@ with st.sidebar:
         "📋  Decision Log",
     ], label_visibility="collapsed")
 
+    st.markdown("<br><br>", unsafe_allow_html=True)
+    if st.button("Show Onboarding", use_container_width=True, help="Click to preview the first-time welcome modal"):
+        if "has_seen_onboarding" in st.session_state:
+            del st.session_state["has_seen_onboarding"]
+        st.rerun()
+
     gs = load_golden_signature()
     if gs:
         st.markdown(f"""
@@ -426,9 +432,31 @@ with st.sidebar:
 # ═══════════════════════════════════════════════════════════════════════════
 # SCREEN 1 — Home / Overview
 # ═══════════════════════════════════════════════════════════════════════════
+@st.dialog("Welcome to Optivate ⚗️")
+def welcome_modal():
+    st.markdown("""
+    ### AI-Powered Pharmaceutical Batch Optimization
+    
+    **What does this app do?**
+    Optivate helps pharmaceutical engineers optimize tablet manufacturing by learning from past successes.
+    
+    **How it works:**
+    1. **Historical Learning:** The engine analyzes past batches to find the optimal trade-off between tablet *Hardness* and *Dissolution Rate* (the Pareto Front).
+    2. **The Golden Signature:** The absolute best batch is crowned the "Golden Signature". Its telemetry curves become the ideal standard.
+    3. **Live Monitoring:** As new simulated batches stream in, the engine uses Dynamic Time Warping (DTW) to compare them against the Golden Signature in real-time, instantly detecting anomalies.
+    
+    *Note: This is an advisory system. All AI recommendations require human review.*
+    """)
+    if st.button("Get Started", use_container_width=True):
+        st.session_state.has_seen_onboarding = True
+        st.rerun()
+
 if page.startswith("🏠"):
+    if "has_seen_onboarding" not in st.session_state:
+        welcome_modal()
+
     st.markdown(f"""
-    <div class='page-title'>Golden Signature Engine</div>
+    <div class='page-title'>Optivate - Golden Signature Engine</div>
     <div class='page-subtitle'>AI-powered pharmaceutical batch optimization &nbsp;·&nbsp; Advisory — all recommendations require human review</div>
     """, unsafe_allow_html=True)
 
@@ -444,9 +472,9 @@ if page.startswith("🏠"):
     c1, c2, c3, c4, c5 = st.columns(5)
 
     ICONS = ["🗂", "◈", "✦", "⊕", "R²"]
-    def kpi(col, label, value, sub="", icon="·"):
+    def kpi(col, label, value, sub="", icon="·", tooltip=""):
         col.markdown(f"""
-        <div class='metric-card'>
+        <div class='metric-card' title="{tooltip}">
             <span class='metric-icon'>{icon}</span>
             <div class='metric-label'>{label}</div>
             <div class='metric-value'>{value}</div>
@@ -457,13 +485,13 @@ if page.startswith("🏠"):
     gs_batch_id = gs['batch_id'] if gs else "—"
     gs_row = df[df['batch_id'] == gs_batch_id].iloc[0] if gs and len(df[df['batch_id'] == gs_batch_id]) > 0 else None
 
-    kpi(c1, "Historical Batches",  f"{len(hist)}",  "real lab data",   "🗂")
-    kpi(c2, "Pareto Front",        f"{len(pareto_ids)}/{len(hist)}", "non-dominated", "◈")
-    kpi(c3, "Golden Signature",    gs_batch_id,    "active best batch", "✦")
-    kpi(c4, "Simulated Batches",   f"{len(sim)}",   "live stream",     "⊕")
+    kpi(c1, "Historical Batches",  f"{len(hist)}",  "real lab data",   "🗂", "Number of verified past production runs used to train the AI.")
+    kpi(c2, "Pareto Front",        f"{len(pareto_ids)}/{len(hist)}", "non-dominated", "◈", "Batches representing the optimal trade-off between Hardness and Dissolution.")
+    kpi(c3, "Golden Signature",    gs_batch_id,    "active best batch", "✦", "The absolute best batch identified. Live production is compared against this signature.")
+    kpi(c4, "Simulated Batches",   f"{len(sim)}",   "live stream",     "⊕", "New batches streaming in from the live reactor simulation.")
     kpi(c5, "Model R² (Test)",
         f"{metrics['cv_results']['hardness']['xgboost']['mean_test_r2']:.4f}" if metrics else "—",
-        "XGBoost · hardness", "R²")
+        "XGBoost · hardness", "R²", "Accuracy score of the XGBoost quality prediction model (1.0 is perfect).")
 
     st.markdown("---")
     cola, colb = st.columns([3, 2])
@@ -767,7 +795,7 @@ elif page.startswith("📡"):
         else:
             default_index = 0
 
-        selected = st.selectbox("Batch ID", all_batches, index=default_index)
+        selected = st.selectbox("Batch ID", all_batches, index=default_index, help="Select a batch to compare against the Golden Signature's ideal telemetry curves.")
 
         if st.button("🔄 Generate New Simulated Batch"):
             try:
@@ -878,7 +906,7 @@ elif page.startswith("🚨"):
     st.markdown(f"<div class='page-subtitle'>Isolation Forest scores each batch phase &nbsp;·&nbsp; ground-truth labels shown for simulated batches</div>", unsafe_allow_html=True)
 
     df = load_batches()
-    selected = st.selectbox("Select batch to inspect", df['batch_id'].tolist())
+    selected = st.selectbox("Select batch to inspect", df['batch_id'].tolist(), help="Choose a specific batch to run through the Isolation Forest anomaly detector.")
 
     if st.button("🔍 Run Isolation Forest"):
         try:
