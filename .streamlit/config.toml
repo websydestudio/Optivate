@@ -1,0 +1,17 @@
+# Golden Signature Engine — Streamlit Cloud config
+[global]
+dataFrameSerialization = "legacy"
+
+[server]
+headless = true
+port = 8501
+enableCORS = false
+maxUploadSize = 50
+
+[theme]
+base = "dark"
+primaryColor = "#C9A84C"
+backgroundColor = "#1C1C1E"
+secondaryBackgroundColor = "#2C2C2E"
+textColor = "#F5F5F5"
+font = "sans serif"
