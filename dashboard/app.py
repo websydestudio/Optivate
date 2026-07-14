@@ -383,6 +383,30 @@ def blue_line(name, x, y):
                       line=dict(color=BLUE, width=2))
 
 
+# ─── Welcome Dialog ─────────────────────────────────────────────────────────
+@st.dialog("Welcome to Optivate - Golden Signature Engine")
+def show_welcome_dialog():
+    st.markdown("""
+    **What is this project?**  
+    The Golden Signature Engine is an AI-powered pharmaceutical manufacturing batch optimization tool. It is designed to identify the best historical process parameters (the "Golden Signature") and provide real-time advisory for new batches.
+
+    **What problem does it solve?**  
+    Pharmaceutical manufacturing involves complex processes where slight deviations in parameters (e.g., temperature, pressure, impeller speed) can significantly affect the final drug quality (hardness, dissolution rate, friability, moisture content). This tool helps operators maintain optimal quality by comparing live telemetry to the established "Golden Signature" and recommending adjustments using machine learning and anomaly detection.
+
+    **Key Features:**
+    - **Golden Signature:** Profiles the best historical batch based on multi-objective Pareto optimization.
+    - **Predict Quality:** Simulates the final quality of a batch based on input parameters.
+    - **Live Monitor:** Tracks real-time batch telemetry against the Golden Signature using Dynamic Time Warping (DTW).
+    - **Anomaly Detection:** Flags abnormal behavior in specific manufacturing phases.
+    """)
+    if st.button("Get Started", use_container_width=True):
+        st.session_state.welcome_shown = True
+        st.rerun()
+
+if "welcome_shown" not in st.session_state:
+    show_welcome_dialog()
+
+
 # ─── Sidebar ───────────────────────────────────────────────────────────────
 with st.sidebar:
     st.markdown(f"""
@@ -431,6 +455,21 @@ if page.startswith("🏠"):
     <div class='page-title'>Optivate - Golden Signature Engine</div>
     <div class='page-subtitle'>AI-powered pharmaceutical batch optimization &nbsp;·&nbsp; Advisory — all recommendations require human review</div>
     """, unsafe_allow_html=True)
+
+    with st.expander("ℹ️ About this Project", expanded=False):
+        st.markdown("""
+        **What is this project?**  
+        The Golden Signature Engine is an AI-powered pharmaceutical manufacturing batch optimization tool. It is designed to identify the best historical process parameters (the "Golden Signature") and provide real-time advisory for new batches.
+
+        **What problem does it solve?**  
+        Pharmaceutical manufacturing involves complex processes where slight deviations in parameters (e.g., temperature, pressure, impeller speed) can significantly affect the final drug quality (hardness, dissolution rate, friability, moisture content). This tool helps operators maintain optimal quality by comparing live telemetry to the established "Golden Signature" and recommending adjustments using machine learning and anomaly detection.
+
+        **Key Features:**
+        - **Golden Signature:** Profiles the best historical batch based on multi-objective Pareto optimization.
+        - **Predict Quality:** Simulates the final quality of a batch based on input parameters.
+        - **Live Monitor:** Tracks real-time batch telemetry against the Golden Signature using Dynamic Time Warping (DTW).
+        - **Anomaly Detection:** Flags abnormal behavior in specific manufacturing phases.
+        """)
 
     df = load_batches()
     gs = load_golden_signature()
