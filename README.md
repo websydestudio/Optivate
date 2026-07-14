@@ -1,3 +1,15 @@
+---
+title: Optivate - Golden Signature Engine
+emoji: ⚗️
+colorFrom: yellow
+colorTo: gray
+sdk: streamlit
+sdk_version: 1.45.1
+app_file: app.py
+pinned: false
+license: mit
+---
+
 # Golden Signature Engine
 
 > AI-powered pharmaceutical manufacturing batch optimization.  
