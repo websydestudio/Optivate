@@ -4,8 +4,6 @@ dataFrameSerialization = "legacy"
 
 [server]
 headless = true
-port = 8501
-enableCORS = false
 maxUploadSize = 50
 
 [theme]

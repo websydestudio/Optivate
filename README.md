@@ -1,16 +1,6 @@
----
-title: Optivate - Golden Signature Engine
-emoji: ⚗️
-colorFrom: yellow
-colorTo: gray
-sdk: streamlit
-sdk_version: 1.45.1
-app_file: app.py
-pinned: false
-license: mit
----
-
 # Golden Signature Engine
+
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io)
 
 > AI-powered pharmaceutical manufacturing batch optimization.  
 > Identifies the best historical process parameters (**Golden Signature**) and provides real-time advisory for new batches.
